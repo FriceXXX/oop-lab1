@@ -58,8 +58,8 @@ int* array_remove(int* arr, std::size_t& size, std::size_t pos) {
 }
 
 namespace {
-// Hoare partition on a closed interval. Both partitions keep at least one item.
-std::size_t partition(int* arr, std::size_t first, std::size_t last) {
+// Hoare splits [first, last] into [first, split] and [split + 1, last].
+std::size_t hoare_partition(int* arr, std::size_t first, std::size_t last) {
     const int pivot = arr[first + (last - first) / 2];
     while (true) {
         while (arr[first] < pivot) {
@@ -79,14 +79,14 @@ std::size_t partition(int* arr, std::size_t first, std::size_t last) {
 
 void quick_sort(int* arr, std::size_t first, std::size_t last) {
     while (first < last) {
-        const auto middle = partition(arr, first, last);
-        // Recurse into the smaller partition to bound stack depth.
-        if (middle - first < last - middle) {
-            quick_sort(arr, first, middle);
-            first = middle + 1;
+        const auto split = hoare_partition(arr, first, last);
+        // Recurse into the smaller partition and continue on the larger one.
+        if (split - first + 1 < last - split) {
+            quick_sort(arr, first, split);
+            first = split + 1;
         } else {
-            quick_sort(arr, middle + 1, last);
-            last = middle;
+            quick_sort(arr, split + 1, last);
+            last = split;
         }
     }
 }
@@ -121,6 +121,10 @@ int array_kth_smallest(int* arr, std::size_t size, std::size_t k) {
     if (k == 0 || k > size) {
         return 0;
     }
+    if (std::is_sorted(arr, arr + size)) {
+        return arr[k - 1];
+    }
+
     int* copy = array_create(size);
     std::copy_n(arr, size, copy);
     array_quick_sort(copy, size);

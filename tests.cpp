@@ -97,10 +97,18 @@ TEST(Variant7, UnsuccessfulSearchKeepsOutParameter) {
 
 TEST(Variant7, KthSmallestIsOneBasedAndPreservesInput) {
     int data[]{4, 2, 7, 1, 9, 3};
+    const int original[]{4, 2, 7, 1, 9, 3};
     EXPECT_EQ(array_kth_smallest(data, 6, 3), 3);
     EXPECT_EQ(array_kth_smallest(data, 6, 1), 1);
     EXPECT_EQ(array_kth_smallest(data, 6, 6), 9);
     EXPECT_EQ(array_kth_smallest(data, 6, 7), 0);
     EXPECT_EQ(array_kth_smallest(data, 6, 0), 0);
-    EXPECT_EQ(data[0], 4);
+    EXPECT_TRUE(std::equal(data, data + 6, original));
+}
+
+TEST(Variant7, KthSmallestOnSortedInputIncludesDuplicates) {
+    int data[]{-5, -2, -2, 0, 7};
+    EXPECT_EQ(array_kth_smallest(data, 5, 1), -5);
+    EXPECT_EQ(array_kth_smallest(data, 5, 3), -2);
+    EXPECT_EQ(array_kth_smallest(data, 5, 5), 7);
 }
