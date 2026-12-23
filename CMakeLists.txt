@@ -1,0 +1,38 @@
+cmake_minimum_required(VERSION 3.16)
+project(oop_lab1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(MSVC)
+    add_compile_options(/W4 /utf-8)
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+add_library(lab1 array_ops.cpp)
+target_include_directories(lab1 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+
+add_executable(lab1_app main.cpp)
+target_link_libraries(lab1_app PRIVATE lab1)
+
+include(CTest)
+if(BUILD_TESTING)
+    find_package(GTest QUIET)
+    if(NOT TARGET GTest::gtest_main)
+        include(FetchContent)
+        set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+        if(POLICY CMP0135)
+            cmake_policy(SET CMP0135 NEW)
+        endif()
+        FetchContent_Declare(googletest
+            URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip)
+        FetchContent_MakeAvailable(googletest)
+    endif()
+    add_executable(lab1_tests tests.cpp)
+    target_link_libraries(lab1_tests PRIVATE lab1 GTest::gtest_main)
+    include(GoogleTest)
+    gtest_discover_tests(lab1_tests DISCOVERY_MODE PRE_TEST)
+endif()
